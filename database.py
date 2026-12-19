@@ -85,21 +85,22 @@ class Database:
         self.conn.execute("DELETE FROM tasks")
         self.conn.execute("DELETE FROM sqlite_sequence WHERE name='tasks'")
         self.conn.commit()
-
+    
     def toggle_complete(self, task_id):
-        task = self.get_task(task_id)
+        task = self.conn.execute("SELECT completed FROM tasks WHERE id = ?", (task_id,)).fetchone()
         if task is None:
             return
+        new_status = 0 if task[0] else 1
 
-        completed = 1 - task[6]
-        completed_at = (
-            datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            if completed else None)
+        completed_at = (datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            if new_status else None)
 
         self.conn.execute("""
-            UPDATE tasks SET completed=?, completed_at=?
-            WHERE id=?
-        """, (completed, completed_at, task_id))
+            UPDATE tasks
+            SET completed = ?, completed_at = ?
+            WHERE id = ?
+        """, (new_status, completed_at, task_id))
+
         self.conn.commit()
 
     def close(self):
