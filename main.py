@@ -1,4 +1,3 @@
-
 import tkinter as tk
 from tkinter import ttk, messagebox
 import sqlite3
@@ -11,10 +10,8 @@ class TickTimeApp:
         self.root.title("TickTime - Task Manager")
         self.root.geometry("1250x780")
         self.root.minsize(950, 600)
-
         self.db = Database()
         self.selected_id = None
-
         self.colors = {
             "navy": "#172554",
             "blue": "#2563EB",
@@ -26,14 +23,11 @@ class TickTimeApp:
             "white": "#FFFFFF",
             "text": "#1E293B",
             "muted": "#64748B",
-            "border": "#E2E8F0"
-        }
-
+            "border": "#E2E8F0"}
         self.setup_style()
         self.create_widgets()
         self.refresh_tasks()
         self.update_clock()
-
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
 
     def setup_style(self):
@@ -57,8 +51,7 @@ class TickTimeApp:
             "Add.TButton": (c["green"], "#15803D"),
             "Update.TButton": (c["blue"], "#1D4ED8"),
             "Delete.TButton": (c["red"], "#B91C1C"),
-            "Complete.TButton": (c["purple"], "#6D28D9")
-        }
+            "Complete.TButton": (c["purple"], "#6D28D9")}
 
         for name, (bg, hover) in buttons.items():
             style.configure(name, background=bg, foreground="white")
@@ -288,8 +281,7 @@ class TickTimeApp:
         if not messagebox.askyesno(
             "Confirm Clear All",
             "Are you sure you want to delete ALL tasks?\n"
-            "This action cannot be undone."
-        ):
+            "This action cannot be undone."):
             return
 
         try:
@@ -321,8 +313,7 @@ class TickTimeApp:
             "total": len(tasks),
             "pending": 0,
             "completed": 0,
-            "overdue": 0
-        }
+            "overdue": 0}
 
         filter_value = self.filter_var.get()
 
@@ -342,9 +333,7 @@ class TickTimeApp:
 
                 if due_at:
                     try:
-                        due_date = datetime.strptime(
-                            due_at, "%Y-%m-%d %H:%M"
-                        )
+                        due_date = datetime.strptime(due_at, "%Y-%m-%d %H:%M")
                         if due_date < now:
                             status, tag = "Overdue", "overdue"
                             counts["overdue"] += 1
@@ -354,15 +343,7 @@ class TickTimeApp:
             if filter_value != "All Tasks" and status != filter_value:
                 continue
 
-            self.task_table.insert(
-                "", "end",
-                values=(
-                    task_id, title, description,
-                    due_at or "No deadline", created,
-                    done_at or "-", status
-                ),
-                tags=(tag,)
-            )
+            self.task_table.insert("", "end", values=(task_id, title, description, due_at or "No deadline", created, done_at or "-", status), tags=(tag,))
 
         for key, value in counts.items():
             self.stat_labels[key].config(text=str(value))
